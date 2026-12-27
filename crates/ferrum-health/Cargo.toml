@@ -1,12 +1,28 @@
 [package]
 name = "ferrum-health"
+description = "Comprobaciones de salud y avisos para Laravel Rust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+## La comprobación `checks::Redis`.
+redis = ["laravel-rust/redis"]
+
 [dependencies]
+async-trait.workspace = true
 laravel-rust = { workspace = true, features = ["database-postgres"] }
+rustix = { version = "1.1.7", features = ["fs"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+subtle = "2.6.1"
+tokio = { workspace = true, features = ["fs", "time"] }
+
+[dev-dependencies]
+laravel-rust = { workspace = true, features = ["minijinja"] }
+tempfile = "3.27.0"
 
 [lints]
 workspace = true
