@@ -5,7 +5,7 @@ Archivos por hueco (PostgreSQL): subir otro al mismo hueco archiva el anterior c
 ## Instalación
 
 ```toml
-kore-files-rust = { git = "…/kore-rust-libs" }
+kore-files-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 ```
 
 ```rust

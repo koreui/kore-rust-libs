@@ -6,7 +6,7 @@ Los 32 estados, los códigos postales de SEPOMEX y el importe en letra. Requiere
 
 ```toml
 [dependencies]
-kore-mx-rust = { git = "…/kore-rust-libs" }
+kore-mx-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 ```
 
 ```rust

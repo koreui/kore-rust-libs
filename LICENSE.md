@@ -1,6 +1,6 @@
 The MIT License (MIT)
 
-Copyright (c) Laravel Holdings Inc.
+Copyright (c) 2026 Cesar Eduardo Ovilla Ovilla (Koreui)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

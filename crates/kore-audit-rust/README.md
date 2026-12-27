@@ -5,7 +5,7 @@ Registro de quién cambió qué, en la tabla `activity_log` (PostgreSQL). Cada l
 ## Instalación
 
 ```toml
-kore-audit-rust = { git = "…/kore-rust-libs" }
+kore-audit-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 ```
 
 ```rust
