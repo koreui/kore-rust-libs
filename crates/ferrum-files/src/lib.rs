@@ -3,6 +3,9 @@
 //! Se registra [`FilesServiceProvider`] y se usa el contrato [`FileStore`] con
 //! `Inject<dyn FileStore>`.
 
+// Con la feature `s3` del framework, los futuros de los comandos superan el límite por defecto.
+#![recursion_limit = "256"]
+
 mod commands;
 mod compression;
 mod config;
