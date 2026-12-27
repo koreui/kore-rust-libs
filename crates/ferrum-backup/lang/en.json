@@ -1,0 +1,15 @@
+{
+    ":disk: copia guardada en :path": ":disk: backup stored at :path",
+    ":disk: falló: :error": ":disk: failed: :error",
+    "Copia de seguridad hecha": "Backup completed",
+    "Copias borradas: :count.": "Deleted backups: :count.",
+    "Falló la copia de seguridad": "Backup failed",
+    "Falló la limpieza de copias": "Backup cleanup failed",
+    "La copia de seguridad no llegó a todos los discos": "The backup didn't reach every disk",
+    "Las copias de seguridad están al día": "Backups are up to date",
+    "Las copias de seguridad necesitan atención": "Backups need attention",
+    "Limpieza de copias hecha": "Backup cleanup completed",
+    "la última copia completa es del :date.": "the latest full backup is from :date.",
+    "las copias ocupan :size MB y el máximo es :max.": "backups take up :size MB and the maximum is :max.",
+    "no hay ninguna copia completa.": "there are no full backups."
+}
