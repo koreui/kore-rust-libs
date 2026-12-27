@@ -382,8 +382,8 @@ async fn the_guard_can_be_turned_off(_app: Application) -> laravel::Result<()> {
 
 /// Contesta la base, exista o no la tabla, o la librería si rechaza la consulta.
 #[laravel::test]
-async fn production_only_guards_when_asked() {
-    for (guard, is_rejected) in [("", false), ("true", true)] {
+async fn production_guards_unless_turned_off() {
+    for (guard, is_rejected) in [("", true), ("false", false)] {
         let count = in_production(guard).scope(async || Order::query().count().await).await;
         let rejected = matches!(&count, Err(error) if error.is::<UnscopedQuery>());
 

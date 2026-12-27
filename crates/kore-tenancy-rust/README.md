@@ -6,10 +6,10 @@ Reconoce al inquilino por el dominio de la petición y aísla sus filas en una s
 
 ```toml
 [dependencies]
-kore-tenancy-rust = { git = "…/kore-rust-libs" }
+kore-tenancy-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x" }
 
 [dev-dependencies]
-kore-tenancy-rust = { git = "…/kore-rust-libs", features = ["testing"] }
+kore-tenancy-rust = { git = "https://github.com/koreui/kore-rust-libs", branch = "0.x", features = ["testing"] }
 ```
 
 ```rust
@@ -31,7 +31,7 @@ fn tenant_models_are_only_queried_through_their_scope() {
 |---|---|---|
 | `TENANCY_ENABLED` | `false` | Enciende la identificación por dominio, las rutas de inquilino y `tenants:create` |
 | `TENANCY_CENTRAL_DOMAINS` | `127.0.0.1,localhost` | Dominios sin inquilino. El de `APP_URL` lo es siempre |
-| `TENANCY_GUARD` | `true` salvo con `APP_ENV=production` | Rechaza en ejecución las consultas sin filtrar |
+| `TENANCY_GUARD` | `true`, también en producción | Rechaza en ejecución las consultas sin filtrar |
 
 La aplicación las cambia con `config.section_mut::<kore_tenancy::Tenancy>()`. Las tablas `tenants` y `domains` existen aunque esté apagada.
 

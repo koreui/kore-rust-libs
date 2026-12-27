@@ -10,18 +10,15 @@ pub struct Tenancy {
     /// Los dominios de la aplicación central, donde no hay inquilino. El de `APP_URL` siempre lo es.
     #[env("TENANCY_CENTRAL_DOMAINS", separator = ",", default = vec!["127.0.0.1".to_owned(), "localhost".to_owned()])]
     pub central_domains: Vec<String>,
-    /// Rechazar en ejecución las consultas a modelos de inquilino que no filtran. Sin valor, se
-    /// rechazan en cualquier entorno menos producción.
-    #[env("TENANCY_GUARD")]
-    pub guard: Option<bool>,
+    /// Rechazar en ejecución las consultas a modelos de inquilino que no filtran, también en
+    /// producción: más vale un error que las filas de otro.
+    #[env("TENANCY_GUARD", default = true)]
+    pub guard: bool,
 }
 
 impl Tenancy {
     pub(crate) fn guards(config: &Config) -> bool {
-        config
-            .section::<Self>()
-            .guard
-            .unwrap_or_else(|| !config.app.env.is_production())
+        config.section::<Self>().guard
     }
 }
 
