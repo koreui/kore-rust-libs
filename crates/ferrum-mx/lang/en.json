@@ -1,0 +1,16 @@
+{
+    "El archivo no está en ISO-8859-1 ni en UTF-8, o mezcla los dos: conviértelo a UTF-8 y repite.": "The file is neither ISO-8859-1 nor UTF-8, or mixes both: convert it to UTF-8 and try again.",
+    "No se encontró la cabecera de SEPOMEX: falta d_codigo.": "The SEPOMEX header was not found: d_codigo is missing.",
+    "Al CSV le faltan columnas de SEPOMEX: :columns.": "The CSV is missing SEPOMEX columns: :columns.",
+    "La última línea está cortada: el archivo no llegó entero.": "The last line is cut off: the file is incomplete.",
+    "El archivo no trae ningún asentamiento válido.": "The file has no valid settlements.",
+    "No se puede leer :path: :error.": "Can't read :path: :error.",
+    "Descargando el catálogo de :url...": "Downloading the catalogue from :url...",
+    "Pasa una ruta o --url, no las dos.": "Pass a path or --url, not both.",
+    "Falta la ruta al CSV de SEPOMEX (o --url).": "The path to the SEPOMEX CSV (or --url) is missing.",
+    ":count asentamiento(s), :repeated repetido(s), :skipped línea(s) saltada(s)": ":count settlement(s), :repeated repeated, :skipped line(s) skipped",
+    "Ensayo, no se escribió nada: :summary.": "Dry run, nothing was written: :summary.",
+    "Importado: :summary. La tabla tiene ahora :total fila(s).": "Imported: :summary. The table now has :total row(s).",
+    "La descarga devolvió :status.": "The download returned :status.",
+    "Procesados: :count": "Processed: :count"
+}
