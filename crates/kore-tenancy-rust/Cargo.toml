@@ -1,0 +1,31 @@
+[package]
+name = "kore-tenancy-rust"
+description = "Inquilinos por dominio y aislamiento de filas en una sola base"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# `kore_tenancy::testing`: el análisis del código fuente. Actívala sólo en [dev-dependencies].
+testing = ["dep:proc-macro2"]
+
+[lib]
+name = "kore_tenancy"
+
+[dependencies]
+inventory = "0.3"
+laravel-rust = { workspace = true, features = ["database-postgres"] }
+proc-macro2 = { version = "1", features = ["span-locations"], optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "rt"] }
+
+[dev-dependencies]
+kore-tenancy-rust = { path = ".", features = ["testing"] }
+tempfile = "3"
+tokio = { workspace = true, features = ["sync"] }
+
+[lints]
+workspace = true

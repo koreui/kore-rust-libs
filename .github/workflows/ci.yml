@@ -18,7 +18,7 @@ env:
 
 jobs:
     lint:
-        name: Formato, lints y opciones de Ferrum
+        name: Formato, lints y opciones de Kore Rust
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -46,7 +46,7 @@ jobs:
                 image: postgres:17-alpine
                 env:
                     POSTGRES_PASSWORD: password
-                    POSTGRES_DB: ferrum_libs
+                    POSTGRES_DB: kore_rust_libs
                 ports:
                     - 5432:5432
                 options: >-
@@ -55,7 +55,7 @@ jobs:
                     --health-timeout 5s
                     --health-retries 10
         env:
-            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/ferrum_libs
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/kore_rust_libs
         steps:
             - uses: actions/checkout@v7
 

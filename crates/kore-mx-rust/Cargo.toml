@@ -1,0 +1,24 @@
+[package]
+name = "kore-mx-rust"
+description = "Estados, códigos postales SEPOMEX e importe en letra"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "kore_mx"
+
+[dependencies]
+csv = "1"
+laravel-rust = { workspace = true, features = ["database-postgres"] }
+serde.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"
+
+[lints]
+workspace = true

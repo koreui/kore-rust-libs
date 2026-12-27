@@ -987,107 +987,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ferrum-audit"
-version = "0.1.0"
-dependencies = [
- "laravel-rust",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "ferrum-backup"
-version = "0.1.0"
-dependencies = [
- "laravel-rust",
- "percent-encoding",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-util",
- "tracing",
- "zip",
-]
-
-[[package]]
-name = "ferrum-files"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "image",
- "laravel-rust",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-util",
- "tracing",
-]
-
-[[package]]
-name = "ferrum-health"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "laravel-rust",
- "rustix",
- "serde",
- "serde_json",
- "sha2",
- "subtle",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "ferrum-mx"
-version = "0.1.0"
-dependencies = [
- "csv",
- "laravel-rust",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
-]
-
-[[package]]
-name = "ferrum-tenancy"
-version = "0.1.0"
-dependencies = [
- "ferrum-tenancy",
- "inventory",
- "laravel-rust",
- "proc-macro2",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
-]
-
-[[package]]
-name = "ferrum-webhooks"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "hex",
- "hmac",
- "httpdate",
- "laravel-rust",
- "rand",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1820,6 +1719,107 @@ dependencies = [
  "futures-util",
  "tokio",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kore-audit-rust"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "kore-backup-rust"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "percent-encoding",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "zip",
+]
+
+[[package]]
+name = "kore-files-rust"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "image",
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "tracing",
+]
+
+[[package]]
+name = "kore-health-rust"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "laravel-rust",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "kore-mx-rust"
+version = "0.1.0"
+dependencies = [
+ "csv",
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "kore-tenancy-rust"
+version = "0.1.0"
+dependencies = [
+ "inventory",
+ "kore-tenancy-rust",
+ "laravel-rust",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "kore-webhooks-rust"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "hex",
+ "hmac",
+ "httpdate",
+ "laravel-rust",
+ "rand",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
