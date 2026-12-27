@@ -1,0 +1,17 @@
+{
+    "Los inquilinos están apagados (TENANCY_ENABLED).": "Tenancy is turned off (TENANCY_ENABLED).",
+    "No hay ningún inquilino :id.": "There is no tenant :id.",
+    ":id: hecho": ":id: done",
+    "No se encontró .env: añade TENANCY_ENABLED=true a mano.": "No .env file was found: add TENANCY_ENABLED=true by hand.",
+    "TENANCY_ENABLED=true escrito en .env.": "TENANCY_ENABLED=true written to .env.",
+    "Próximos pasos:": "Next steps:",
+    "1. Pon los dominios de la aplicación central en TENANCY_CENTRAL_DOMAINS.": "1. Set the central application's domains in TENANCY_CENTRAL_DOMAINS.",
+    "2. Ejecuta `migrate` si aún no existen las tablas, y reinicia el servidor y la cola.": "2. Run `migrate` if the tables don't exist yet, and restart the server and the queue.",
+    "3. Crea el primer inquilino: tenants:create \"Acme\" acme.example.com": "3. Create the first tenant: tenants:create \"Acme\" acme.example.com",
+    "«:domain» no es un dominio válido.": "“:domain” is not a valid domain.",
+    ":domain es un dominio de la aplicación central.": ":domain is a domain of the central application.",
+    ":domain ya es de otro inquilino.": ":domain already belongs to another tenant.",
+    "«:id» no es un identificador válido: usa a-z, 0-9, - y _.": "“:id” is not a valid identifier: use a-z, 0-9, - and _.",
+    "Ya hay un inquilino con el identificador :id.": "There is already a tenant with the identifier :id.",
+    "Inquilino :id creado en :domain.": "Tenant :id created at :domain."
+}
