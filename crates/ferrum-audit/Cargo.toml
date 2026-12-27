@@ -7,6 +7,9 @@ publish.workspace = true
 
 [dependencies]
 laravel-rust = { workspace = true, features = ["database-postgres"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true
