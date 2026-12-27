@@ -1,0 +1,74 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    CARGO_TERM_COLOR: always
+    CARGO_INCREMENTAL: 0
+
+jobs:
+    lint:
+        name: Formato, lints y opciones de Ferrum
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - uses: Swatinem/rust-cache@v2
+
+            - run: cargo fmt --all --check
+
+            - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+            # Los proyectos activan más opciones del framework que las librerías, y alguna ha impedido compilar.
+            - run: >-
+                  cargo check --workspace --all-targets --locked
+                  --features laravel-rust/s3,laravel-rust/redis,laravel-rust/sqs,laravel-rust/opentelemetry
+
+    test:
+        name: Tests
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: ferrum_libs
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/ferrum_libs
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+
+            # El `pg_dump` de las copias no puede ser más antiguo que el servidor.
+            - name: Instalar el cliente de PostgreSQL 17
+              run: |
+                  sudo apt-get install -y --no-install-recommends postgresql-common
+                  sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+                  sudo apt-get install -y --no-install-recommends postgresql-client-17
+                  echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+
+            - run: cargo test --workspace --locked
