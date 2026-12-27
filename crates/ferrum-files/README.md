@@ -72,9 +72,13 @@ La librería no comprueba permisos: quien emite la URL decide quién puede ver e
 | Comando | Agenda | Qué hace |
 |---|---|---|
 | `files:cleanup [--days=30] [--dry-run]` | 04:30 | Borra las versiones archivadas hace más de N días |
-| `files:retry [--minutes=60]` | cada hora | Vuelve a encolar lo que quedó sin comprimir, sin miniaturas o sin subir |
-| `files:orphans [--hours=24] [--disk=…] [--dry-run]` | no | Borra los ficheros sin fila. No toca lo reciente ni lo que no tenga la forma de ruta de la librería |
+| `files:retry [--minutes=60] [--missing]` | cada hora | Vuelve a encolar lo que quedó sin comprimir, sin miniaturas o sin subir, y lista los archivos cuyo fichero ya no existe |
+| `files:orphans [--hours=24] [--disk=…] [--delete [--force]]` | no | Lista los ficheros sin fila; con `--delete`, los borra. Deja fuera lo reciente y lo que no tenga la forma de ruta de la librería |
 | `files:thumbnails` | no | Encola las miniaturas que falten, p. ej. tras declarar una nueva |
+
+`files:orphans --delete` no borra nada de un disco, y termina con error, si tiene más de 20 archivos sin fila y son más que los que sí la tienen: suele significar que la base no es la de ese disco. `--force` lo borra igualmente.
+
+Si un trabajo descubre que el fichero ya no existe, lo anota en `media.missing_at` y `files:retry` deja de reintentarlo. Un disco que falla, o cuya raíz local está vacía (un volumen sin montar), no cuenta como fichero perdido y se sigue reintentando. Tras restaurar ficheros, `files:retry --missing` los comprueba y los retoma.
 
 ## Límites
 

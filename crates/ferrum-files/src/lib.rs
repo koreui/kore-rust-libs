@@ -9,6 +9,7 @@ mod config;
 mod contract;
 mod images;
 mod media;
+mod missing;
 mod orphans;
 mod pipeline;
 mod provider;

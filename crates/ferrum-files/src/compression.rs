@@ -15,6 +15,7 @@ use crate::config::{FilesConfig, files};
 use crate::contract::CompressionStatus;
 use crate::images::{self, Limits};
 use crate::media::Media;
+use crate::missing;
 use crate::store::write_file;
 
 enum Compressed {
@@ -57,6 +58,10 @@ pub(crate) async fn compress(file_id: u64) -> laravel::Result<()> {
         Ok(Some(compressed)) => (CompressionStatus::Done, Some(compressed)),
         Ok(None) => (CompressionStatus::Skipped, None),
         Err(error) => {
+            if missing::note(file_id).await.unwrap_or(false) {
+                return Ok(());
+            }
+
             tracing::warn!(file_id, %error, "no se pudo comprimir el archivo");
             (CompressionStatus::Failed, None)
         }

@@ -34,6 +34,8 @@ pub struct Media {
     pub sync_target_disk: String,
     /// Las miniaturas que ya existen. `None` mientras están pendientes de generar.
     pub thumbnails: Option<Json<Vec<String>>>,
+    /// Cuándo se vio que su fichero ya no existe. Mientras esté puesto no se le encola nada.
+    pub missing_at: Option<Timestamp>,
     pub replaced_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

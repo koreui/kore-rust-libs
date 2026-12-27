@@ -110,9 +110,18 @@ pub(crate) async fn give_up(file_id: u64) -> laravel::Result<()> {
 async fn copy(media: &Media) -> laravel::Result<Vec<(String, u64)>> {
     let source = storage::disk(&media.disk)?;
     let target = storage::disk(&media.sync_target_disk)?;
-    let paths =
-        std::iter::once(media.path()).chain(media.thumbnail_names().iter().map(|name| media.thumbnail_path(name)));
-    let mut copied = Vec::new();
+    let mut paths = vec![media.path()];
+
+    for name in media.thumbnail_names() {
+        let path = media.thumbnail_path(name);
+
+        // Sin ella se sirve el original: que falte no impide subir el archivo...
+        if source.exists(&path).await? {
+            paths.push(path);
+        }
+    }
+
+    let mut copied = Vec::with_capacity(paths.len());
 
     for path in paths {
         source.copy_to_disk(&target, &path).await?;

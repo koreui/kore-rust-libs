@@ -10,7 +10,7 @@ use crate::contract::{CompressionStatus, SyncStatus};
 use crate::media::Media;
 use crate::store::remove_directory;
 use crate::thumbnails::{self, Catalog};
-use crate::{compression, sync};
+use crate::{compression, missing, sync};
 
 /// Un archivo acaba de guardarse. Lleva el id y no el archivo: cuando corra un listener en cola
 /// puede haber cambiado de disco o de tamaño.
@@ -49,6 +49,10 @@ async fn advance(file_id: u64, from: Step) -> laravel::Result<()> {
 /// Encola el primer paso que le falte desde `from`; cada trabajo encola el siguiente. `false` si no
 /// le falta ninguno.
 pub(crate) async fn resume(media: &Media, from: Step) -> laravel::Result<bool> {
+    if media.missing_at.is_some() {
+        return Ok(false);
+    }
+
     let config = files();
     let file_id = media.id;
 
@@ -102,7 +106,9 @@ impl MakeThumbnails {
     }
 
     async fn handle(self, catalog: Inject<Catalog>) -> laravel::Result<()> {
-        thumbnails::make(self.file_id, &catalog).await?;
+        if let Err(error) = thumbnails::make(self.file_id, &catalog).await {
+            missing::note_or(error, self.file_id).await?;
+        }
 
         advance(self.file_id, Step::Sync).await
     }
@@ -129,7 +135,10 @@ impl SyncFile {
     }
 
     async fn handle(self) -> laravel::Result<()> {
-        sync::sync(self.file_id).await
+        match sync::sync(self.file_id).await {
+            Err(error) => missing::note_or(error, self.file_id).await,
+            Ok(()) => Ok(()),
+        }
     }
 
     /// Se sigue sirviendo desde el disco de paso; `files:retry` lo vuelve a intentar.

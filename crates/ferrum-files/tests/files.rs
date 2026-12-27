@@ -929,11 +929,14 @@ async fn deleting_an_owner_deletes_all_or_nothing(_app: Application) -> laravel:
     Ok(())
 }
 
-fn lock_directory(path: &std::path::Path, locked: bool) {
+fn set_mode(path: &std::path::Path, mode: u32) {
     use std::os::unix::fs::PermissionsExt;
 
-    let mode = if locked { 0o555 } else { 0o755 };
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+}
+
+fn lock_directory(path: &std::path::Path, locked: bool) {
+    set_mode(path, if locked { 0o555 } else { 0o755 });
 }
 
 #[laravel::test(app = with_database_queue)]
@@ -1012,11 +1015,10 @@ async fn work_lost_by_the_queue_is_picked_up(app: Application) -> laravel::Resul
 }
 
 #[laravel::test(app = files_on)]
-async fn orphans_are_deleted_and_nothing_else(app: Application) -> laravel::Result<()> {
+async fn orphans_are_listed_and_deleted_only_when_asked(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("local")?;
     let _public = storage::fake("public")?;
-    let files = store().await;
-    let live = files.store(&user(1), png("a.png"), &portrait(), 1).await?;
+    let live = store().await.store(&user(1), png("a.png"), &portrait(), 1).await?;
     let live = media(live.id).await.path();
     let orphans = [
         format!("user/1/avatar/{}/a.png", laravel::str::uuid7()),
@@ -1029,23 +1031,52 @@ async fn orphans_are_deleted_and_nothing_else(app: Application) -> laravel::Resu
     }
 
     // Recién escritos podrían ser de una subida a medias...
-    app.command("files:orphans").await.assert_successful();
+    app.command("files:orphans --delete").await.assert_successful();
     disk.assert_exists(&orphans[0]).await;
 
     app.travel(25.hours());
-    app.command("files:orphans --dry-run")
+    app.command("files:orphans")
         .await
         .assert_successful()
         .assert_output_contains("tenants/acme/user/1/avatar/")
-        .assert_error_output_contains("se borrarían 2");
+        .assert_error_output_contains("2 archivo(s) sin fila. Para borrarlos, --delete");
     disk.assert_exists(&orphans[0]).await;
 
-    app.command("files:orphans").await.assert_successful();
+    // Son mayoría, pero tan pocos que no dicen nada...
+    app.command("files:orphans --delete").await.assert_successful();
     for orphan in &orphans {
         disk.assert_missing(orphan).await;
     }
     disk.assert_exists(&live).await;
     disk.assert_exists(foreign).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = files_on)]
+async fn a_disk_of_another_database_is_not_emptied(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let public = storage::fake("public")?;
+    let leftover = format!("user/1/avatar/{}/a.png", laravel::str::uuid7());
+
+    for number in 0..30 {
+        disk.put(&format!("user/{number}/avatar/{}/a.png", laravel::str::uuid7()), "x")
+            .await?;
+    }
+    public.put(&leftover, "x").await?;
+    app.travel(25.hours());
+
+    app.command("files:orphans --delete")
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("local: 30 archivo(s) sin fila y sólo 0 con ella")
+        .assert_error_output_contains("--force");
+    assert_eq!(disk.all_files("").try_collect::<Vec<_>>().await?.len(), 30);
+    // El otro disco sí se limpia...
+    public.assert_missing(&leftover).await;
+
+    app.command("files:orphans --delete --force").await.assert_successful();
+    assert!(disk.all_files("").try_collect::<Vec<_>>().await?.is_empty());
 
     Ok(())
 }
@@ -1110,18 +1141,139 @@ async fn turned_off_only_the_table_exists(app: Application) -> laravel::Result<(
     Ok(())
 }
 
-#[laravel::test(app = with_compression)]
-async fn a_file_that_cannot_be_retried_does_not_stop_the_rest(app: Application) -> laravel::Result<()> {
-    let _disk = storage::fake("local")?;
-    let files = store().await;
-    let fake = event::fake().only::<FileStored>();
-    let lost = files.store(&user(1), png("a.png"), &portrait(), 1).await?;
-    let fine = files.store(&user(2), png("b.png"), &portrait(), 1).await?;
-    drop(fake);
-    storage::disk("local")?.delete(&media(lost.id).await.path()).await?;
+/// Un archivo guardado del que no ha corrido ningún trabajo.
+async fn unprocessed(owner: u64) -> laravel::Result<Media> {
+    let _fake = event::fake().only::<FileStored>();
+    let stored = store().await.store(&user(owner), png("a.png"), &portrait(), 1).await?;
 
-    app.command("files:retry --minutes=0").await.assert_failed();
+    Ok(media(stored.id).await)
+}
+
+async fn a_lost_file_is_noted_once(app: Application) -> laravel::Result<()> {
+    let _public = storage::fake("public")?;
+    let disk = storage::fake("local")?;
+    let lost = unprocessed(1).await?;
+    let fine = unprocessed(2).await?;
+    disk.delete(&lost.path()).await?;
+
+    app.command("files:retry --minutes=0")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("2 archivo(s) encolado(s)")
+        .assert_error_output_contains("1 archivo(s) cuyo fichero ya no existe")
+        .assert_output_contains(&lost.path());
+    assert!(media(lost.id).await.missing_at.is_some());
+    assert!(media(fine.id).await.missing_at.is_none());
     assert_eq!(media(fine.id).await.thumbnails.unwrap().len(), 2);
+
+    // No se vuelve a intentar, y se sigue viendo...
+    app.command("files:retry --minutes=0")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("0 archivo(s) encolado(s)")
+        .assert_error_output_contains("1 archivo(s) cuyo fichero ya no existe");
+
+    // ...hasta que alguien lo restaura y lo dice.
+    storage::disk("local")?
+        .put(&lost.path(), photo(ImageFormat::Png))
+        .await?;
+    app.command("files:retry --minutes=0 --missing")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("1 archivo(s) encolado(s)");
+    let lost = media(lost.id).await;
+    assert_eq!((lost.missing_at, lost.thumbnails.unwrap().len()), (None, 2));
+
+    Ok(())
+}
+
+#[laravel::test(app = with_compression)]
+async fn compressing_a_lost_file_notes_it(app: Application) -> laravel::Result<()> {
+    a_lost_file_is_noted_once(app).await
+}
+
+#[laravel::test(app = files_on)]
+async fn making_thumbnails_of_a_lost_file_notes_it(app: Application) -> laravel::Result<()> {
+    a_lost_file_is_noted_once(app).await
+}
+
+#[laravel::test(app = with_sync)]
+async fn syncing_a_lost_file_notes_it(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let _target = storage::fake("public")?;
+    let fake = event::fake().only::<FileStored>();
+    // Sin miniaturas, para que el primer paso sea subirlo...
+    let stored = store().await.store(&user(1), png("a.png"), &avatar(), 1).await?;
+    drop(fake);
+    disk.delete(&media(stored.id).await.path()).await?;
+
+    app.command("files:retry --minutes=0")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("1 archivo(s) cuyo fichero ya no existe");
+    let media = media(stored.id).await;
+    assert!(media.missing_at.is_some());
+    assert_eq!(media.sync_status, SyncStatus::Local);
+
+    Ok(())
+}
+
+#[laravel::test(app = with_sync)]
+async fn a_disk_that_fails_does_not_lose_the_file(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let _target = storage::fake("public")?;
+    let file = unprocessed(1).await?;
+    let root = disk.path("")?.unwrap();
+    let folder = disk.path(file.path().trim_end_matches("/a.png"))?.unwrap();
+    let away = tempfile::tempdir()?;
+
+    // Sin permiso para mirar, y con el volumen sin montar: el fichero sigue existiendo...
+    set_mode(&folder, 0o000);
+    app.command("files:retry --minutes=0").await.assert_exit_code(1);
+    set_mode(&folder, 0o755);
+    assert!(media(file.id).await.missing_at.is_none());
+
+    std::fs::rename(root.join("user"), away.path().join("user"))?;
+    app.command("files:retry --minutes=0").await.assert_exit_code(1);
+    std::fs::rename(away.path().join("user"), root.join("user"))?;
+    assert!(media(file.id).await.missing_at.is_none());
+
+    // ...y se recupera solo.
+    app.command("files:retry --minutes=0").await.assert_successful();
+    assert_eq!(media(file.id).await.sync_status, SyncStatus::Synced);
+
+    Ok(())
+}
+
+#[laravel::test(app = with_sync)]
+async fn a_lost_thumbnail_does_not_stop_the_sync(app: Application) -> laravel::Result<()> {
+    let _disk = storage::fake("local")?;
+    let target = storage::fake("public")?;
+    let file = unprocessed(1).await?;
+
+    db::query!("UPDATE media SET thumbnails = '[\"small\"]' WHERE id = {file.id}")
+        .update()
+        .await?;
+    app.command("files:retry --minutes=0").await.assert_successful();
+
+    assert_eq!(media(file.id).await.sync_status, SyncStatus::Synced);
+    target.assert_exists(&file.path()).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = with_compression)]
+async fn compression_alone_notes_a_lost_file(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let fake = event::fake().only::<FileStored>();
+    let stored = store().await.store(&user(1), png("a.png"), &avatar(), 1).await?;
+    drop(fake);
+    disk.delete(&media(stored.id).await.path()).await?;
+
+    app.command("files:retry --minutes=0")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("1 archivo(s) cuyo fichero ya no existe");
 
     Ok(())
 }
